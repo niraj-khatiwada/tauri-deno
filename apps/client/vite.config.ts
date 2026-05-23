@@ -1,21 +1,21 @@
-import { fileURLToPath } from 'url'
-import tailwindcss from '@tailwindcss/vite'
-import { TanStackRouterVite } from '@tanstack/router-plugin/vite'
-import viteReact from '@vitejs/plugin-react'
-import { defineConfig } from 'vite'
-import viteTsConfigPaths from 'vite-tsconfig-paths'
+import { fileURLToPath } from "url";
+import tailwindcss from "@tailwindcss/vite";
+import { TanStackRouterVite } from "@tanstack/router-plugin/vite";
+import viteReact from "@vitejs/plugin-react";
+import { defineConfig } from "vite";
+import viteTsConfigPaths from "vite-tsconfig-paths";
 
-import packageJSON from './package.json'
+import packageJSON from "./package.json";
 
-const host = process.env.TAURI_DEV_HOST
+const host = process.env.TAURI_DEV_HOST;
 
 const config = defineConfig(({ mode }) => ({
   plugins: [
     viteTsConfigPaths({
-      projects: ['./tsconfig.json'],
+      projects: ["./tsconfig.json"],
     }),
     TanStackRouterVite({
-      routeFileIgnorePattern: '(^[A-Z].*)',
+      routeFileIgnorePattern: "(^[A-Z].*)",
     }),
     tailwindcss(),
     viteReact(),
@@ -30,18 +30,18 @@ const config = defineConfig(({ mode }) => ({
     host: host || false,
     hmr: host
       ? {
-          protocol: 'ws',
+          protocol: "ws",
           host,
           port: 1421,
         }
       : undefined,
     watch: {
-      ignored: ['**/src-tauri/**'],
+      ignored: ["**/src-tauri/**"],
     },
   },
   resolve: {
     alias: {
-      '~': fileURLToPath(new URL('./src', import.meta.url)),
+      "~": fileURLToPath(new URL("./src", import.meta.url)),
     },
   },
   // See `src/router.tsx` file to assign these defined values to window.
@@ -49,6 +49,6 @@ const config = defineConfig(({ mode }) => ({
     __appVersion: JSON.stringify(packageJSON.version),
     __envMode: JSON.stringify(mode),
   },
-}))
+}));
 
-export default config
+export default config;

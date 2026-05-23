@@ -1,55 +1,41 @@
-/// <reference lib="deno.ns" />
-import process from 'node:process'
+import * as kkrpc from "@kunkun/kkrpc";
 
-import { authMiddleware } from './middleware.ts'
-import { listenRustIPC } from './rust-ipc.ts'
+import * as api from "./api/index.ts";
+import { type API as ServerApi } from "./types/api.ts";
+import { type API as ClientApi } from "../../client/src/types/api.ts";
 
-listenRustIPC()
+let rpc: kkrpc.RPCChannel<ServerApi, ClientApi, kkrpc.IoInterface>;
 
-const DEFAULT_PORT = 3000
-const PORT = process.env['PORT'] ?? `${DEFAULT_PORT}`
+// DEV: In development, we use kkrpc via a websocket. Any changes to the server is hot-reloaded instantly.
+// PROD: In production, we connect the server via Tauri Sidecar. The backend server will be bundled for production and connected via cmd interface.
+console.log(">>", Deno.env.toObject());
+if (Deno.env.get("NODE_ENV") === "production") {
+  const stdio = new kkrpc.DenoIo(Deno.stdin.readable);
+  rpc = new kkrpc.RPCChannel<ServerApi, ClientApi>(stdio, {
+    expose: api.api,
+  });
+} else {
+  const server = Deno.serve(
+    { port: Number(Deno.env.get("PORT") ?? 3002) },
+    (req: Request) => {
+      if (req.headers.get("upgrade") != "websocket") {
+        return new Response(null, { status: 426 });
+      }
+      const { socket, response } = Deno.upgradeWebSocket(req);
 
-const isProd = process.env.NODE_ENV === 'production'
-
-function handleCors(_: Request, res: Response) {
-  res.headers.set('Access-Control-Allow-Origin', '*')
-  res.headers.set('Access-Control-Allow-Headers', '*')
-  res.headers.set('Access-Control-Allow-Credentials', 'true')
-  return res
+      socket.addEventListener("open", () => {
+        const serverIO = new kkrpc.WebSocketServerIO(socket);
+        rpc = new kkrpc.RPCChannel<ServerApi, ClientApi>(serverIO, {
+          expose: api.api,
+        });
+      });
+      return response;
+    },
+  );
+  // biome-ignore lint/suspicious/noConsole: <>
+  console.log(
+    `Deno server is running at ${server.addr.hostname}:${server.addr.port}`,
+  );
 }
 
-Deno.serve(
-  {
-    port: !Number.isNaN(PORT) ? +PORT : DEFAULT_PORT,
-    hostname: '127.0.0.1',
-    onListen: (server) => {
-      // biome-ignore lint/suspicious/noConsole: <>
-      console.log(
-        `Deno server running at http://${server?.hostname}:${server.port}`,
-      )
-    },
-  },
-  async (req) => {
-    if (req.method === 'OPTIONS') {
-      return handleCors(req, new Response(null, { status: 204 }))
-    }
-
-    if (isProd) {
-      const authResp = await authMiddleware(req)
-      if (authResp) return handleCors(req, authResp)
-    }
-
-    const url = new URL(req.url)
-    if (url.pathname === '/') {
-      return handleCors(
-        req,
-        new Response(JSON.stringify({ data: 'Hello from Deno!' })),
-      )
-    }
-    if (url.pathname === '/ping') {
-      return handleCors(req, new Response(JSON.stringify({ data: 'pong' })))
-    }
-
-    return handleCors(req, new Response('Not Found', { status: 404 }))
-  },
-)
+export { rpc };

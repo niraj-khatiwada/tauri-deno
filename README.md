@@ -21,22 +21,31 @@ to install [Node](https://nodejs.org) as well. (Deno doesn't work quite well
 with frontend inside client `apps/client` so we need to install Node.js as well.
 The Bun version of this repo requires only Bun.)
 
+- Install packages:
+```
+npm install
+```
+
 - Run the client server:
 
 ```
-cd ./apps/client
-npm run dev
+npm run dev -w client
 ```
 
 - Run the web server:
 
 ```
 cd ./apps/server
+deno install
 deno run dev
 ```
 
 - Run the Tauri server:
-
+Tauri depends on the compiled Deno server binary; run this at least once before starting the dev server:
+```
+cd ./apps/server
+deno run compile
+```
 ```
 npm run tauri:dev
 ```

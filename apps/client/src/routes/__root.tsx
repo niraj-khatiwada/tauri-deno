@@ -1,13 +1,13 @@
-import { createRootRoute, Outlet } from '@tanstack/react-router'
-import { TanStackRouterDevtools } from '@tanstack/react-router-devtools'
+import { createRootRoute, Outlet } from "@tanstack/react-router";
+import { TanStackRouterDevtools } from "@tanstack/react-router-devtools";
 
-import { QueryClientProvider } from '~/provider/QueryClientProvider'
+import { QueryClientProvider } from "~/provider/QueryClientProvider";
 
 export const Route = createRootRoute({
   component: RootComponent,
-})
+});
 
-const isDev = import.meta.env.DEV
+const isDev = import.meta.env.DEV;
 
 function RootComponent() {
   return (
@@ -17,5 +17,5 @@ function RootComponent() {
       </QueryClientProvider>
       {isDev ? <TanStackRouterDevtools position="bottom-right" /> : null}
     </>
-  )
+  );
 }
