@@ -8,8 +8,8 @@ let rpc: kkrpc.RPCChannel<ServerApi, ClientApi, kkrpc.IoInterface>;
 
 // DEV: In development, we use kkrpc via a websocket. Any changes to the server is hot-reloaded instantly.
 // PROD: In production, we connect the server via Tauri Sidecar. The backend server will be bundled for production and connected via cmd interface.
-console.log(">>", Deno.env.toObject());
-if (Deno.env.get("NODE_ENV") === "production") {
+const isCompiled = !Deno.execPath().includes("/deno");
+if (isCompiled) {
   const stdio = new kkrpc.DenoIo(Deno.stdin.readable);
   rpc = new kkrpc.RPCChannel<ServerApi, ClientApi>(stdio, {
     expose: api.api,

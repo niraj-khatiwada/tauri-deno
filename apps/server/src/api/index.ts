@@ -12,7 +12,6 @@ export const api: API = {
   },
   tasks: {
     async task1() {
-      console.log("task 1 called");
       const clientApi = serverRpc.getAPI();
       const result = await clientApi.askRust();
       return `Deno got this message from Rust: "${result}"`;
